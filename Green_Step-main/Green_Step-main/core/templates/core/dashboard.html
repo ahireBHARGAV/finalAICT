@@ -73,9 +73,8 @@
         </form>
     </div>
 </div>
-
 {% else %}
-<div class="max-w-7xl mx-auto space-y-12 pt-4"> 
+<div class="max-w-7xl mx-auto space-y-12 pt-8"> 
     
     <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
         <div>
@@ -88,70 +87,50 @@
         </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="fresh-card bg-white p-10 min-h-[180px] flex flex-col justify-center shadow-sm">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">My Total Impact</p>
-            <h2 class="text-6xl font-black mt-3 text-slate-900">{{ metrics.total }} <span class="text-2xl text-slate-400">kg CO2</span></h2>
-        </div>
-
-        <div class="fresh-card p-10 bg-green-500 text-white shadow-xl min-h-[180px] flex flex-col justify-center">
-            <p class="text-xs font-bold uppercase tracking-wider opacity-90">Trees Required to Offset</p>
-            <h2 class="text-6xl font-black mt-3" id="devTreesVal">0</h2>
-        </div>
-
-        <div class="fresh-card p-10 bg-indigo-900 text-white shadow-xl border-l-8 border-indigo-400 min-h-[180px] flex flex-col justify-center">
-            <div class="flex items-center gap-3 mb-4">
-                <i class="fa-solid fa-lightbulb text-indigo-400 text-xl"></i>
-                <span class="text-xs font-black uppercase tracking-widest text-indigo-300">Efficiency Tip</span>
-            </div>
-            <p class="text-xl font-medium italic leading-relaxed">"{{ metrics.ai_tip }}"</p>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-16">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        <div class="lg:col-span-1 fresh-card bg-white p-8 shadow-sm flex flex-col items-center min-h-[350px]">
-            <h3 class="text-lg font-bold mb-6 self-start w-full border-b border-slate-100 pb-4">Emission Sources</h3>
-            <div class="relative w-full h-[250px] mt-4">
+        <div class="fresh-card bg-white p-12 min-h-[380px] flex flex-col justify-center shadow-sm">
+            <p class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">My Total Impact</p>
+            <h2 class="text-7xl font-black text-slate-900">{{ metrics.total }} <span class="text-3xl text-slate-400 block mt-2">kg CO2</span></h2>
+        </div>
+
+        <div class="fresh-card p-12 bg-green-500 text-white shadow-xl min-h-[380px] flex flex-col justify-center relative overflow-hidden">
+            <div class="relative z-10">
+                <p class="text-sm font-bold uppercase tracking-wider opacity-90 mb-4">Trees Required to Offset</p>
+                <h2 class="text-8xl font-black" id="devTreesVal">0</h2>
+            </div>
+            <i class="fa-solid fa-tree absolute -right-10 -bottom-10 text-[12rem] text-green-600 opacity-50"></i>
+        </div>
+
+        <div class="fresh-card bg-white p-8 shadow-sm flex flex-col items-center min-h-[380px]">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider self-start mb-4 w-full text-center">Emission Sources</h3>
+            <div class="relative w-full h-[280px] mt-2 flex-grow">
                 <canvas id="devPieChart"></canvas>
             </div>
         </div>
 
-        <div class="lg:col-span-2 fresh-card p-8 bg-white shadow-sm min-h-[350px] flex flex-col">
-            <h3 class="text-lg font-bold mb-6 border-b border-slate-100 pb-4">Recent Activity Logs</h3>
-            <div class="overflow-y-auto pr-2 flex-grow">
-                <table class="w-full text-left border-collapse">
-                    <thead class="sticky top-0 bg-white">
-                        <tr class="border-b border-slate-100 text-slate-400 text-xs uppercase font-black">
-                            <th class="py-4">Activity</th>
-                            <th class="py-4">Source Category</th>
-                            <th class="py-4 text-right">Impact</th>
-                        </tr>
-                    </thead>
-                    <tbody class="text-slate-600 font-medium">
-                        {% for entry in user_entries %}
-                        <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors log-row" 
-                            data-category="{{ entry.category.name }}" 
-                            data-impact="{{ entry.co2_total }}">
-                            
-                            <td class="py-4 font-bold text-slate-800">Manual Entry #{{ entry.id }}</td>
-                            <td class="py-4">
-                                <span class="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold uppercase text-slate-500">
-                                    {{ entry.category.name }}
-                                </span>
-                            </td>
-                            <td class="py-4 text-right font-black text-red-500">+{{ entry.co2_total|floatformat:2 }} kg</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="3" class="py-10 text-center text-slate-400 italic">No activity logged yet. Use the sidebar to log data.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    </div>
+
+    <div class="fresh-card p-12 bg-indigo-900 text-white shadow-2xl border-l-8 border-indigo-400 min-h-[250px] flex flex-col justify-center relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-96 h-96 bg-indigo-500/20 blur-[100px] rounded-full"></div>
+        
+        <div class="relative z-10">
+            <div class="flex items-center gap-4 mb-6">
+                <i class="fa-solid fa-microchip-ai text-indigo-400 text-3xl animate-pulse"></i>
+                <span class="text-sm font-black uppercase tracking-widest text-indigo-300">AI Efficiency Analysis</span>
             </div>
+            <p class="text-3xl md:text-4xl font-light italic leading-relaxed text-slate-100">
+                "{{ metrics.ai_tip }}"
+            </p>
         </div>
     </div>
+
+    <div id="hidden-log-data" style="display: none;">
+        {% for entry in user_entries %}
+        <div class="log-row" data-category="{{ entry.category.name }}" data-impact="{{ entry.co2_total }}"></div>
+        {% endfor %}
+    </div>
+
 </div>
 {% endif %}
 
@@ -223,7 +202,7 @@
                         cutout: '65%',
                         plugins: {
                             legend: {
-                                position: 'bottom',
+                                position: 'right', // Moved legend to the right to make the circle larger
                                 labels: { font: { weight: 'bold', family: 'Inter' } }
                             }
                         }
