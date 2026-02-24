@@ -1,0 +1,95 @@
+# GreenStep Project Structure & UI Architecture
+
+## Directory Structure Overview
+```text
+Green_Step-main/ryl/
+├── core/                (Main Application containing the business logic)
+│   ├── models.py        # Database schema (User, Profile, Category, CarbonEntry, BillUpload)
+│   ├── views.py         # Controller logic processing requests and rendering templates
+│   ├── urls.py          # App-specific URL routes for dashboard, logging, etc.
+│   └── templates/core/  # Contains all the HTML markup files
+│       ├── base.html              # Master layout wrapper containing sidebar, CSS, fonts
+│       ├── dashboard.html         # Main dashboard landing page (Dual Role)
+│       ├── manager_dashboard.html # Manager-specific expenditure analysis
+│       ├── log_activity.html      # Employee interface to log entries
+│       ├── history.html           # Employee's historical logs
+│       ├── bill_history.html      # Admin's historical bill uploads
+│       ├── trends.html            # Analytics and chart visualization
+│       ├── login.html             # Authentication view
+│       ├── register.html          # Registration view
+│       └── audit_report.html      # PDF generation template
+├── green_step/          (Main Django Project Configuration)
+│   ├── settings.py      # Global settings, installed apps, DB config
+│   └── urls.py          # Master URL router
+├── media/               (Uploaded Files)
+│   └── bills/           # Images of bills uploaded by managers for Gemini OCR
+├── .env                 # Environment variables (Gemini API key)
+└── db.sqlite3           # Local development SQLite database
+```
+
+---
+
+## Template Architecture in Depth
+
+The application uses Django's template inheritance system. All pages extend from `base.html`, which forms the foundation of the UI.
+
+### 1. `base.html` (The Foundation)
+**Purpose:** Provides the global layout, navigation sidebar, CSS styling, and JavaScript libraries. Every other page is injected into its `{% block content %}` area.
+- **Styling Architecture:** 
+  - Uses the **Tailwind CSS CDN** (`script src="https://cdn.tailwindcss.com"`) for utility-first styling.
+  - Custom CSS block defines global variables, fonts ("Plus Jakarta Sans" via Google Fonts), and complex effects like glassmorphism (`.glass-card`), 3D elevation (`.card-3d`), glowing animations (`.glow-green`, `.pulse-glow`), and custom gradients.
+- **Layout:** A flexible layout (`flex-col lg:flex-row`) that places a responsive Sidebar Navigation on the left (or top on mobile) and the main content area on the right.
+- **Navigation:** Dynamically renders links based on the user's role (`is_staff`). Managers see Audit and Manager Dashboard options; regular users see Log Activity and History.
+
+### 2. `dashboard.html` (Dual-Role Landing Page)
+**Purpose:** The central hub when a user logs in. It is uniquely designed to serve two completely different interfaces based on a single condition: `{% if is_manager %}`.
+- **For Managers (Admins):**
+  - Displays "Organization Oversight".
+  - Shows total carbon load (developer entries + analyzed bills).
+  - Contains the **AI Bill Upload Interface**: A form to upload images (`enctype="multipart/form-data"`) and select the bill type (Electricity/Cloud).
+  - Displays the Gemini AI efficiency suggestion and the latest extracted result.
+- **For Employees (Developers):**
+  - Displays "Personal Operational Impact".
+  - Shows the user's total CO2 emission and how many trees are required to offset it.
+  - Includes a container for a `Chart.js` Doughnut chart showcasing emission sources.
+  - Contains a glassmorphic card displaying an AI-generated efficiency tip specifically for the developer.
+
+### 3. `log_activity.html` (Employee Data Entry)
+**Purpose:** The interface for developers to log their daily operational metrics.
+- **UI Design:** Uses a modern, card-based selection system for "Transport Mode" (Metro, EV, Auto, Car) built with custom JavaScript functions (`setMode`) that visually highlight the selected option by changing border colors and icon classes based on Tailwind utilities.
+- **Inputs:** Clean, spaced input fields for Distance, Hours Worked, and vCPU Hours with a gradient submit button.
+
+### 4. `manager_dashboard.html` (Expenditure Analysis)
+**Purpose:** An admin-only view detailing the carbon footprint of individual employees.
+- **UI Design:** Features a prominent developer table.
+- **Data Display:** Iterates through the `reports` context variable, displaying each employee's username, department badge, and total carbon impact in a clean list format with hover effects.
+
+### 5. `trends.html` (Analytics)
+**Purpose:** Visualizes historical data over time.
+- Depends on `Chart.js` to render line charts showing emission trends month-over-month.
+
+### 6. Authentication Pages (`login.html`, `register.html`)
+**Purpose:** Secure entry points.
+- They utilize the same glassmorphism design language defined in `base.html`, ensuring a consistent, premium feel from the moment a user accesses the site.
+
+---
+
+## Frontend UI & Tailwind CSS Integration Details
+
+The project relies heavily on **Tailwind CSS** delivered via CDN for rapid, responsive layout creation. However, it takes the aesthetic further by combining standard Tailwind utility classes with custom, sophisticated CSS rules defined in `base.html`.
+
+### The Aesthetic Philosophy
+The design aims for a "Premium Tech/Sustainability" aesthetic, heavily utilizing:
+1.  **Glassmorphism:** Achieved via custom CSS (`backdrop-filter: blur(20px)`, `background: rgba(...)`) mimicking frosted glass.
+2.  **Depth & 3D Elements:** Custom `.card-3d` classes provide layered box shadows and transform animations on hover, making the UI feel tactile.
+3.  **Vibrant Gradients:** Extensive use of Tailwind gradient utilities (e.g., `bg-gradient-to-br from-green-600 to-emerald-500`) to create a fresh, energetic feel appropriate for a "Green" application.
+4.  **Micro-animations:** Subtle hover states, the `animate-pulse` on AI icons, and slow glow effects (`.glow-green`) make the application feel alive and intelligent.
+5.  **Iconography:** Integration of **FontAwesome 6** (`fa-solid fa-leaf`, `fa-microchip-ai`) helps visually categorize data and actions without dense text.
+
+### How Tailwind is Applied
+- **Layout & Spacing:** Grid systems (`grid-cols-1 md:grid-cols-3`), flexbox (`flex item-center justify-between`), and extensive padding/margin utilities (`p-8`, `my-4`) control structure.
+- **Typography:** Classes like `text-4xl font-black tracking-tight` create bold, modern headers, while `text-[10px] uppercase tracking-widest` is used frequently for small, stylized labels.
+- **Colors:** A curated palette focusing on `slate` (for typography and neutral backgrounds), `green`/`emerald` (for primary actions and positive state), `indigo` (to represent the AI/Gemini features), and `red` (for carbon impact alerts).
+
+### The Synergy
+The magic of the UI happens where Django templating meets Tailwind logic. For example, in `base.html`, the sidebar links dynamically apply Tailwind background and text color classes (`text-green-600 bg-green-50`) using Django `{% if request.resolver_match.url_name == ... %}` conditions, instantly providing visual feedback on the user's current location.
