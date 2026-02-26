@@ -13,7 +13,7 @@ class CarbonEntryAdmin(admin.ModelAdmin):
     list_display = ('user', 'category', 'value', 'co2_total', 'created_at')
     list_filter = ('category', 'created_at', 'user')
     readonly_fields = ('co2_total',)
-
+admin
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):

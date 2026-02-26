@@ -43,3 +43,17 @@ The employee dashboard only uses ONE main page:
 - **Personal Impact (Landing Page):** Uses `core/templates/core/dashboard.html`. When a normal employee logs in, Django renders the `{% else %}` block in this file. This shows the developer's personal carbon impact, efficiency tips, and their recent activity logs. 
 
 **Summary:** The `dashboard.html` file is a "smart" view that serves as the entry page for EVERYONE, but completely changes its content based on whether the logged-in user is an admin or a normal employee.
+
+
+-------------------
+validation.
+flex kaha kaha lagaya hai -- parent ya element
+what is base dir
+template ko lagate hai ya nahi base dir
+
+mvp strucutre of django.
+what is serializer 
+diff btwn model srilizer and --- serializer
+what is 
+folder structure of project
+drf

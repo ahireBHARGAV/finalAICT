@@ -1,4 +1,4 @@
-#iiii
+
 import os
 from datetime import datetime
 
@@ -25,11 +25,10 @@ from .utils import render_to_pdf
 import google.generativeai as genai
 from PIL import Image
 
-# Load API key from environment variable
+
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-
 
 # ─── AUTH VIEWS ────────────────────────────────────────────────────────────────
 
@@ -74,7 +73,7 @@ def dashboard(request):
     latest_result = None
     new_bill_tip = ""
 
-    # POST Logic (Manager bill upload)
+    
     if request.method == "POST" and 'bill_img' in request.FILES:
         file = request.FILES.get('bill_img')
         b_type = request.POST.get('b_type')
@@ -108,7 +107,6 @@ def dashboard(request):
                 new_bill_tip = "AI node busy. Suggestion: Optimize server cooling loads."
                 latest_result = BillUpload.objects.filter(manager=request.user).order_by('-uploaded_at').first()
 
-    # Role-Based Context
     if request.user.is_staff:
         dev_total = CarbonEntry.objects.aggregate(Sum('co2_total'))['co2_total__sum'] or 0
         bill_total_units = BillUpload.objects.aggregate(Sum('extracted_value'))['extracted_value__sum'] or 0
@@ -129,14 +127,12 @@ def dashboard(request):
         user_entries = CarbonEntry.objects.filter(user=request.user).order_by('-created_at')
         user_total = user_entries.aggregate(Sum('co2_total'))['co2_total__sum'] or 0
 
-        # Mature fallback
         dev_ai_tip = "Consider auditing background processes to minimize unnecessary energy draw."
 
         if user_total > 0:
             try:
                 model = genai.GenerativeModel('models/gemini-2.5-flash') 
                 
-                # Professional, consultant-style prompt
                 prompt = (
                     f"My carbon impact is {round(user_total, 2)} kg CO2. "
                     "As a professional sustainability advisor, provide ONE sophisticated, "
@@ -222,7 +218,7 @@ def export_manager_pdf(request):
     elements.append(Paragraph(f"Generated on: {datetime.now().strftime('%Y-%m-%d %H:%M')}", styles['Normal']))
     elements.append(Spacer(1, 20))
 
-    # Developer Expenditure
+     
     elements.append(Paragraph("1. Developer Operational Impact", styles['Heading2']))
     dev_data = [["Developer", "Department", "Total CO2 (kg)"]]
 
@@ -247,7 +243,6 @@ def export_manager_pdf(request):
     elements.append(t1)
     elements.append(Spacer(1, 20))
 
-    # AI-Analyzed Infrastructure
     elements.append(Paragraph("2. Master Utility & Infrastructure (AI Verified)", styles['Heading2']))
     bill_data = [["Date", "Type", "Units (kWh)", "CO2 Impact"]]
 
@@ -268,7 +263,6 @@ def export_manager_pdf(request):
     ]))
     elements.append(t2)
 
-    # Final Summary
     elements.append(Spacer(1, 30))
     total_dev = users.aggregate(Sum('carbonentry__co2_total'))['carbonentry__co2_total__sum'] or 0
     total_bills = (bills.aggregate(Sum('extracted_value'))['extracted_value__sum'] or 0) * 0.85
@@ -306,8 +300,11 @@ def log_activity(request):
                         category=category,
                         value=float_val
                     )
-            except (Category.DoesNotExist, ValueError):
-                pass
+            
+            except Category.DoesNotExist:
+                messages.error(request, f"CRITICAL: Cannot find category '{cat_name}' in the database! Please check Admin Panel spelling.")
+            except Exception as e:
+                messages.error(request, f"System error while saving {cat_name}: {str(e)}")
 
         return redirect('dashboard')
 
@@ -325,7 +322,7 @@ def delete_entry(request, entry_id):
     entry = get_object_or_404(CarbonEntry, id=entry_id, user=request.user)
     if request.method == "POST":
         entry.delete()
-    return redirect('dashboard')
+    return redirect(request.META.get('HTTP_REFERER', 'history'))
 
 
 @login_required
