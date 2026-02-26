@@ -13,7 +13,7 @@
 ## 🛠️ Tech Stack
 
 * **Backend:** Django (Python)
-* **Database:** SQLite (Development) / PostgreSQL (Production)
+* **Database:** SQLite (Development) 
 * **Frontend:** Tailwind CSS, Font Awesome
 * **Data Viz:** Chart.js
 * **AI Integration:** Google Gemini Pro Vision
